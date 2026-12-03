@@ -1,0 +1,5 @@
+﻿.env
+.venv/
+dineshkumar-hackathon.csv
+__pycache__/
+sessions/
