@@ -50,3 +50,9 @@ ot in the documents — RAG only reads static text and cannot query orders.db.
 - Stop conditions: Verified max_steps, max_tokens, wall-clock timeout, and duplicate-call detection with a graceful partial report.
 - Break it (Reusability): All 6 business tools are hard-wired inside 7.1.agent_loop.py. Sharing them with a teammate's IDE assistant or connecting 5 agents to 10 systems creates an M x N (50 custom integrations) glue-code problem.
 - Gap exposed: Tools need to be decoupled from the agent behind a standard protocol (MCP).
+
+## Challenge 8: MCP (Model Context Protocol)
+- Decoupled server (8.1.meridian_mcp_server.py): Exposed 5 tools (search_orders, get_order, search_catalog, check_stock, draft_email), policy:// resources, and the delay-apology prompt over both stdio and stateless Streamable HTTP.
+- Pure MCP client (8.2.mcp_agent.py): Zero hard-coded business tools; dynamically discovered all 5 tools from mcp_servers.json at startup.
+- Auth & scopes: Verified HTTP middleware returns 401 without a Bearer token and 403 when a read-only token attempts to call the write tool draft_email.
+- SDK note: Pinned mcp<2 to use FastMCP (v1 API) cleanly on Windows.

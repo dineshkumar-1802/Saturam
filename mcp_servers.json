@@ -1,0 +1,10 @@
+{
+  "servers": [
+    {
+      "name": "meridian-ops",
+      "transport": "stdio",
+      "command": "python",
+      "args": ["challenges/8.1.meridian_mcp_server.py", "--transport", "stdio"]
+    }
+  ]
+}
