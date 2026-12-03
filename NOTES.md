@@ -26,3 +26,20 @@ ot in the documents.
 ot in the documents (only policies are indexed; semantic search pulled ulk_pricing.md#0 at distance 1.2210).
 - Break it (Contradictory policies): For "Can I return an opened item?", vector search ranked the legacy policy eturns_2024.md#0 (distance 0.9249) **higher** than the current policy eturns_2026.md#0 (distance 1.2872). The LLM caught the newer effective date this time, but the retriever itself has no date filtering or recency awareness.
 - Gap exposed: No quantitative retrieval metrics (recall@5, MRR), no hybrid keyword search for exact SKUs, and no metadata filtering for effective dates.
+
+## Challenge 5: Advanced RAG, Measured
+- Exact SKU lookup: MS-VLV-0200 retrieved cleanly (₹1,875.00, [catalog:MS-VLV-0200]) via hybrid search + catalog indexing.
+- Query rewriting & tables: Follow-up "what about for bulk?" rewrote to "What is the bulk pricing for MS-VLV-0200?" and returned the full discount table intact.
+- Contradictory policy: Recency filter ensured eturns_2026.md superseded eturns_2024.md.
+- Break it (Live data): "Where is order MS-10422 right now?" returned 
+ot in the documents — RAG only reads static text and cannot query orders.db.
+- Break it (Arithmetic & Actions): Discount math (₹561,000 after 12% off) was computed by the LLM without a calculator tool, and "Cancel that order." could only quote cancellation policy without taking action.
+- Gap exposed: Desk is read-only and static; it needs function/tool calling to query live databases, compute reliably, and act.
+
+## Challenge 6: Tool Calling
+- Live DB lookup: get_order("MS-10422") returned live status (shipped, DTDC Cargo, expected 2026-11-28).
+- Safe arithmetic: Discount math ran through 3 parallel calculate calls (₹76,500 saved, ₹5,61,000 total) instead of mental math.
+- Graceful error handling: get_order("MS-99999") returned a structured error and produced a polite fallback response without crashing.
+- Parallel tool calling: Stock + policy query executed check_stock and search_policies in a single round.
+- Break it (Multi-step Apex Industries task): Single-round tool calling could not chain dependent steps (search orders by customer -> check delay > 5 days -> check stock per SKU -> draft apology), so it asked for order IDs and output a placeholder template.
+- Gap exposed: Multi-step tasks require an autonomous agent loop (ReAct) with stop conditions, a customer-order search tool, and a write tool (draft_email).
