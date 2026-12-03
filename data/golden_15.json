@@ -1,0 +1,4 @@
+{
+  "email_01.txt": {"primary_intent": "order", "secondary_intents": ["status"], "item_count": 1, "urgency": "high"},
+  "email_02.txt": {"primary_intent": "return", "secondary_intents": ["order"], "item_count": 2, "urgency": "high"}
+}
