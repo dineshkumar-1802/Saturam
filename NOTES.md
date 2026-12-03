@@ -43,3 +43,10 @@ ot in the documents — RAG only reads static text and cannot query orders.db.
 - Parallel tool calling: Stock + policy query executed check_stock and search_policies in a single round.
 - Break it (Multi-step Apex Industries task): Single-round tool calling could not chain dependent steps (search orders by customer -> check delay > 5 days -> check stock per SKU -> draft apology), so it asked for order IDs and output a placeholder template.
 - Gap exposed: Multi-step tasks require an autonomous agent loop (ReAct) with stop conditions, a customer-order search tool, and a write tool (draft_email).
+
+## Challenge 7: The Agent Loop, From Scratch
+- Multi-step ReAct loop: Built from scratch (no frameworks) with search_orders, get_order, check_stock, calculate, search_policies, and draft_email (outbox/).
+- Parallelism & trace: Asking for 50 SKUs triggered 50 parallel check_stock calls in Step 1 and finished in 2 steps (4,996 total tokens; Step 2 input jumped from 344 to 2,912 tokens).
+- Stop conditions: Verified max_steps, max_tokens, wall-clock timeout, and duplicate-call detection with a graceful partial report.
+- Break it (Reusability): All 6 business tools are hard-wired inside 7.1.agent_loop.py. Sharing them with a teammate's IDE assistant or connecting 5 agents to 10 systems creates an M x N (50 custom integrations) glue-code problem.
+- Gap exposed: Tools need to be decoupled from the agent behind a standard protocol (MCP).
