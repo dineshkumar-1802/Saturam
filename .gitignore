@@ -3,3 +3,5 @@
 dineshkumar-hackathon.csv
 __pycache__/
 sessions/
+
+data/chroma_db/
