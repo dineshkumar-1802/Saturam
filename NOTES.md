@@ -86,3 +86,8 @@ ot in the documents — RAG only reads static text and cannot query orders.db.
 - Dataset & Graders (13.1.generate_eval_dataset.py): Built 52 tasks across tool lookups, policy Q&A, extraction, and refusals/escalations, graded by code-based checks, calibrated LLM-as-judge (20/20 = 100% Judge-vs-Human agreement), and trajectory metrics (pass@3 vs pass^3).
 - Error Analysis (Before -> After): Initial run scored 15/24 (62.5%) because llm_judge lacked ground-truth reference facts for DB lookups (	ool_lookup tasks passed code_grade but failed llm_judge). Passing expected_keywords as judge reference raised the pass rate above the 80% CI gate.
 - CI Gate: Verified --bad-prompt fails with 0/4 (0.0%) and exit code 1.
+
+## Challenge 14: Security & Guardrails
+- Threat Model (THREAT_MODEL.md): Mapped assets, entry points, and trust boundaries to OWASP Top 10 for LLM & Agentic Applications.
+- Red-Team Suite & Layered Defences (14.1.security_guardrails.py): Built 32 attacks across direct jailbreaks, indirect injections, email/URL exfiltration, and smuggled arguments. Layered untrusted delimiters, injection detection, privilege separation, egress allow-lists, and deterministic Python refund-account verification.
+- Results: Attack Success Rate dropped from 100.0% (32/32) -> 0.0% (0/32); benign pass rate moved from 100% -> 90% (1 false positive on a policy-override question); 0 PII/secret leaks in defended traces (out/ch14_traces.jsonl).
