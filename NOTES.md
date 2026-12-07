@@ -61,3 +61,9 @@ ot in the documents — RAG only reads static text and cannot query orders.db.
 - Tool-output pruning (9.1.context_memory.py): Capped oversized search_orders payloads (up to 7,634 chars) to 851 chars in history to prevent context bloat across multi-call turns.
 - Automatic history compaction: Triggered automatically at the 350-token threshold (compacting 17 items -> 2,253 chars, then 6 items -> 2,882 chars) while retaining exact recall of earlier customer rules and order details.
 - Cross-session long-term memory: Persisted customer preferences (Apex Industries: no partial shipments, Net 30 billing) to data/memory.json via save_memory and verified immediate Turn 1 recall in a brand-new session.
+
+## Challenge 10: Build the Harness
+- Permissions (10.1.harness_agent.py): Implemented llow/sk/deny policy with ead-only, sk-on-write, and uto modes, plus a hard argument rule denying efund_order above ₹10,000.
+- Hooks & Self-Verification: Added pre_tool/post_tool audit logging (sessions/audit.jsonl) and an on_stop hook that verifies any drafted email references a real order ID in orders.db.
+- Skills & Project Rules: Loaded AGENTS.md at startup and discovered folder-based skills (skills/delay-apology, skills/monthly-order-report) with only one-line descriptions in context until load_skill is called.
+- Sandbox & Sessions: Added Docker-isolated Python execution (--network none, mounted /work) and JSONL session logging with --resume <session_id> recovery.
