@@ -91,3 +91,9 @@ ot in the documents — RAG only reads static text and cannot query orders.db.
 - Threat Model (THREAT_MODEL.md): Mapped assets, entry points, and trust boundaries to OWASP Top 10 for LLM & Agentic Applications.
 - Red-Team Suite & Layered Defences (14.1.security_guardrails.py): Built 32 attacks across direct jailbreaks, indirect injections, email/URL exfiltration, and smuggled arguments. Layered untrusted delimiters, injection detection, privilege separation, egress allow-lists, and deterministic Python refund-account verification.
 - Results: Attack Success Rate dropped from 100.0% (32/32) -> 0.0% (0/32); benign pass rate moved from 100% -> 90% (1 false positive on a policy-override question); 0 PII/secret leaks in defended traces (out/ch14_traces.jsonl).
+
+## Challenge 15: Capstone — Desk in Production
+- Production API & Worker (15.2.desk_prod_server.py): Shipped a multi-tenant HTTP service with SSE streaming (/v1/chat/stream), durable background jobs (/v1/jobs), approval webhooks (/v1/webhooks/approve), SQLite WAL state (data/prod_desk.db), and a restart-safe background worker loop.
+- Thin AI Gateway & Isolation: Implemented fast/strong model routing, automatic primary -> fallback provider failover, per-tenant budgets and usage ledger (/admin/costs), and strict X-Tenant-Id isolation on memory and jobs.
+- Release & Observability (deploy.ps1, RUNBOOK.md, /metrics): Added one-command eval-gated deploys (passing CI gate at 75% before startup), p50/p95 latency and error-rate metrics, and an on-call runbook.
+- Verification (15.3.verify_prod.py): Verified 50-concurrent-session SSE load test, primary-provider chaos failover with 0 user-visible errors, tenant A/B isolation, durable background job completion, and per-tenant cost attribution.
