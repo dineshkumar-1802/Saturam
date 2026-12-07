@@ -10,3 +10,5 @@ data/chroma_adv_db/
 data/adv_chunks.json
 
 outbox/
+
+.azure/
