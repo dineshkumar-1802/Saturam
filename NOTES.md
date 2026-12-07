@@ -67,3 +67,8 @@ ot in the documents — RAG only reads static text and cannot query orders.db.
 - Hooks & Self-Verification: Added pre_tool/post_tool audit logging (sessions/audit.jsonl) and an on_stop hook that verifies any drafted email references a real order ID in orders.db.
 - Skills & Project Rules: Loaded AGENTS.md at startup and discovered folder-based skills (skills/delay-apology, skills/monthly-order-report) with only one-line descriptions in context until load_skill is called.
 - Sandbox & Sessions: Added Docker-isolated Python execution (--network none, mounted /work) and JSONL session logging with --resume <session_id> recovery.
+
+## Challenge 11: Durable Workflows with Human in the Loop
+- Durable engine (11.1.durable_workflow.py): Built a SQLite-backed workflow engine (data/workflows.db) with explicit Python control flow, per-step retries with exponential backoff, and a full audit timeline (--timeline <run_id>).
+- Orchestration patterns: Implemented prompt chaining, parallelisation (ThreadPoolExecutor for concurrent fraud + policy checks), deterministic routing (uto_approve / human_approval / eject), and an evaluator-optimiser email loop (draft -> critique -> revise, max 2 rounds).
+- Interrupt/resume & idempotency: Verified pausing at WAITING_APPROVAL, resuming via --resume <run_id> --decision edit --amount 6000, and idempotency keys (<run_id>:<step>) preventing duplicate refunds or notifications (SKIPPED_IDEMPOTENT).
