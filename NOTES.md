@@ -97,3 +97,8 @@ ot in the documents — RAG only reads static text and cannot query orders.db.
 - Thin AI Gateway & Isolation: Implemented fast/strong model routing, automatic primary -> fallback provider failover, per-tenant budgets and usage ledger (/admin/costs), and strict X-Tenant-Id isolation on memory and jobs.
 - Release & Observability (deploy.ps1, RUNBOOK.md, /metrics): Added one-command eval-gated deploys (passing CI gate at 75% before startup), p50/p95 latency and error-rate metrics, and an on-call runbook.
 - Verification (15.3.verify_prod.py): Verified 50-concurrent-session SSE load test, primary-provider chaos failover with 0 user-visible errors, tenant A/B isolation, durable background job completion, and per-tenant cost attribution.
+
+## Challenge 15: Capstone — Desk in Production
+- Production API & Worker (15.2.desk_prod_server.py): Shipped a multi-tenant HTTP service with SSE streaming (/v1/chat/stream), durable background jobs (/v1/jobs), approval webhooks (/v1/webhooks/approve), SQLite WAL state (data/prod_desk.db), and a restart-safe background worker loop.
+- Thin AI Gateway & Isolation: Implemented fast/strong model routing, automatic primary -> fallback provider failover, per-tenant budgets and usage ledger (/admin/costs), and strict X-Tenant-Id isolation on memory and jobs.
+- Release & Observability (deploy.ps1, RUNBOOK.md, /metrics): Added one-command eval-gated deploys (CI gate via 13.2.eval_harness.py), p50/p95 latency and error-rate metrics, an on-call runbook, and live Azure App Service deployment (https://meridian-desk-dineshkumar.azurewebsites.net).

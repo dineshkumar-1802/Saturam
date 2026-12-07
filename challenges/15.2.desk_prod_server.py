@@ -13,7 +13,8 @@ from openai import OpenAI
 load_dotenv()
 
 PROD_DB = Path("data/prod_desk.db")
-PORT = int(os.getenv("DESK_PORT", "8080"))
+PROD_DB.parent.mkdir(parents=True, exist_ok=True)
+PORT = int(os.getenv("PORT", os.getenv("WEBSITES_PORT", "8000")))
 PRIMARY_MODEL = os.getenv("DESK_MODEL", "gpt-6.2-sol")
 FAST_MODEL = os.getenv("DESK_FAST_MODEL", "gpt-6.2-sol")
 
@@ -290,8 +291,8 @@ class ProdHandler(BaseHTTPRequestHandler):
 if __name__ == "__main__":
     init_db()
     threading.Thread(target=worker_loop, daemon=True).start()
-    server = ThreadingHTTPServer(("127.0.0.1", PORT), ProdHandler)
-    print(f"Meridian Desk Production Server running on http://127.0.0.1:{PORT}")
+    server = ThreadingHTTPServer(("0.0.0.0", PORT), ProdHandler)
+    print(f"Meridian Desk Production Server running on http://0.0.0.0:{PORT}")
     try:
         server.serve_forever()
     except KeyboardInterrupt:
