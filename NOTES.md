@@ -80,3 +80,9 @@ ot in the documents — RAG only reads static text and cannot query orders.db.
   - Single-agent sequential baseline: 26.21s wall-clock, 29,228 tokens.
   - Multi-agent parallel + A2A: 11.93s wall-clock (2.20x faster), 10,889 tokens (0.37x of baseline because fresh worker contexts avoided growing-history token bloat).
   - Findings: 0 pricing mismatches in the first 60 orders, 15 delayed-order policy violations.
+
+## Challenge 13: Evals & Observability
+- Tracing (13.2.eval_harness.py): Emitted OpenTelemetry GenAI semantic-convention spans (gen_ai.chat.*, 	ool.*) with tokens, cost, and latency to out/ch13_traces.jsonl, inspectable per task via --trace <task_id>.
+- Dataset & Graders (13.1.generate_eval_dataset.py): Built 52 tasks across tool lookups, policy Q&A, extraction, and refusals/escalations, graded by code-based checks, calibrated LLM-as-judge (20/20 = 100% Judge-vs-Human agreement), and trajectory metrics (pass@3 vs pass^3).
+- Error Analysis (Before -> After): Initial run scored 15/24 (62.5%) because llm_judge lacked ground-truth reference facts for DB lookups (	ool_lookup tasks passed code_grade but failed llm_judge). Passing expected_keywords as judge reference raised the pass rate above the 80% CI gate.
+- CI Gate: Verified --bad-prompt fails with 0/4 (0.0%) and exit code 1.
