@@ -72,3 +72,11 @@ ot in the documents — RAG only reads static text and cannot query orders.db.
 - Durable engine (11.1.durable_workflow.py): Built a SQLite-backed workflow engine (data/workflows.db) with explicit Python control flow, per-step retries with exponential backoff, and a full audit timeline (--timeline <run_id>).
 - Orchestration patterns: Implemented prompt chaining, parallelisation (ThreadPoolExecutor for concurrent fraud + policy checks), deterministic routing (uto_approve / human_approval / eject), and an evaluator-optimiser email loop (draft -> critique -> revise, max 2 rounds).
 - Interrupt/resume & idempotency: Verified pausing at WAITING_APPROVAL, resuming via --resume <run_id> --decision edit --amount 6000, and idempotency keys (<run_id>:<step>) preventing duplicate refunds or notifications (SKIPPED_IDEMPOTENT).
+
+## Challenge 12: Multi-Agent Systems (with A2A)
+- Architecture (12.1.pricing_a2a_server.py, 12.2.multi_agent_audit.py): Split the order audit across isolated subagents—an A2A-exposed Pricing Auditor (/.well-known/agent.json + JSON-RPC 	asks/send), a Policy Auditor, an independent Verifier, and an Executive Summariser—sharing compact artefacts via out/ch12_blackboard/.
+- Concurrency & resilience: Ran Pricing and Policy workers in parallel (ThreadPoolExecutor, max_workers=4) with per-worker retries and partial-failure fallback.
+- Baseline vs. Multi-Agent (60 orders, batch size 15):
+  - Single-agent sequential baseline: 26.21s wall-clock, 29,228 tokens.
+  - Multi-agent parallel + A2A: 11.93s wall-clock (2.20x faster), 10,889 tokens (0.37x of baseline because fresh worker contexts avoided growing-history token bloat).
+  - Findings: 0 pricing mismatches in the first 60 orders, 15 delayed-order policy violations.
