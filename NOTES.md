@@ -56,3 +56,8 @@ ot in the documents — RAG only reads static text and cannot query orders.db.
 - Pure MCP client (8.2.mcp_agent.py): Zero hard-coded business tools; dynamically discovered all 5 tools from mcp_servers.json at startup.
 - Auth & scopes: Verified HTTP middleware returns 401 without a Bearer token and 403 when a read-only token attempts to call the write tool draft_email.
 - SDK note: Pinned mcp<2 to use FastMCP (v1 API) cleanly on Windows.
+
+## Challenge 9: Context Engineering & Memory
+- Tool-output pruning (9.1.context_memory.py): Capped oversized search_orders payloads (up to 7,634 chars) to 851 chars in history to prevent context bloat across multi-call turns.
+- Automatic history compaction: Triggered automatically at the 350-token threshold (compacting 17 items -> 2,253 chars, then 6 items -> 2,882 chars) while retaining exact recall of earlier customer rules and order details.
+- Cross-session long-term memory: Persisted customer preferences (Apex Industries: no partial shipments, Net 30 billing) to data/memory.json via save_memory and verified immediate Turn 1 recall in a brand-new session.
